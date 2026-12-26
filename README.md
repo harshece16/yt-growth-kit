@@ -27,8 +27,30 @@ channel URL. Put `--json` before the command for JSON.
 
 ```
 python3 ytg.py report --demo --out demo.html    # try the report with made-up data, no setup
+python3 ytg.py audit demo                       # the same data as text
 python3 ytg.py selftest
 ```
+
+## What it looks like
+
+`audit` reads your analytics and says what to change, most urgent first. This is the built-in demo
+channel (made-up numbers):
+
+![audit: a ranked list of fixes, then the top videos](docs/audit.png)
+
+`outliers` on any public channel shows which videos beat that channel's own usual:
+
+![outliers: a channel's videos ranked against its usual views](docs/outliers.png)
+
+`video` scores one public video's title and search basics:
+
+![video: views per hour, outlier score, title and SEO checklists](docs/video.png)
+
+`keywords` turns one seed into search-box suggestions and scores the top ones:
+
+![keywords: suggestions scored for demand and competition](docs/keywords.png)
+
+The last three are real output on public data, captured on 26 December 2026.
 
 ## Sign in (once per channel, read-only)
 

@@ -15,6 +15,7 @@ also uses yt-dlp so that searching costs no API quota.
   ytg.py title "text"          title checklist
   ytg.py trending              most popular videos in a region right now
   ytg.py audit SLUG            your analytics (retention, traffic, search terms) and what to change
+                               (SLUG "demo" shows it on made-up data, no sign-in)
   ytg.py report                one HTML page covering every signed-in channel
   ytg.py selftest
 
@@ -753,7 +754,7 @@ def cmd_trending(a):
 
 
 def cmd_audit(a):
-    r = audit(a.slug, a.days)
+    r = _fixture() if a.slug == "demo" else audit(a.slug, a.days)
 
     def show():
         ch = r["channel"]
