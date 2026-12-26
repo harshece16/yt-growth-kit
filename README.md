@@ -57,6 +57,13 @@ channel (made-up numbers):
 
 The last three are real output on public data, captured on 26 December 2026.
 
+## Chrome extension
+
+The same checks as a panel on YouTube itself: open any video, Short or channel page. No API key, no sign-in,
+and nothing leaves youtube.com. Install steps and the privacy note are in [extension/README.md](extension/README.md).
+
+![The ytg panel beside a video: views an hour, score against the channel's usual, title and description checklists, tags](docs/extension.png)
+
 ## Sign in (once per channel, read-only)
 
 1. In [Google Cloud Console](https://console.cloud.google.com/) make a project and enable
