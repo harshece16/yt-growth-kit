@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "ytg: growth notes for YouTube",
+  "short_name": "ytg",
+  "version": "0.1.0",
+  "description": "On any YouTube video or channel: views an hour, how it runs against the channel's usual, and a title and description checklist.",
+  "homepage_url": "https://github.com/harshece16/yt-growth-kit",
+  "icons": {"16": "icon16.png", "48": "icon48.png", "128": "icon128.png"},
+  "content_scripts": [{
+    "matches": ["https://www.youtube.com/*"],
+    "js": ["ytg.js"],
+    "css": ["ytg.css"],
+    "world": "MAIN",
+    "run_at": "document_idle"
+  }]
+}
