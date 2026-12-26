@@ -143,7 +143,9 @@ def parse(items):
             "views": views, "likes": int(st.get("likeCount", 0)), "comments": int(st.get("commentCount", 0)),
             "vph": round(views / hours, 1), "tags": s.get("tags", []), "desc": s.get("description", ""),
             "captions": cd.get("caption") == "true",
-            "public": it.get("status", {}).get("privacyStatus", "public") == "public", "x": None})
+            # a scheduled live or premiere that has not aired has no views yet: not a published video
+            "public": it.get("status", {}).get("privacyStatus", "public") == "public"
+                      and s.get("liveBroadcastContent") != "upcoming", "x": None})
     return out
 
 
@@ -831,6 +833,8 @@ def selftest():
     assert video_id("https://www.youtube.com/shorts/abcdefghijk?x=1") == "abcdefghijk" == video_id("https://youtu.be/abcdefghijk")
     assert parse([{"id": "a", "snippet": {"title": "t", "channelId": "c", "publishedAt": "2020-01-01T00:00:00Z"},
                    "contentDetails": {"duration": "PT1H2M3S"}}])[0]["secs"] == 3723
+    assert not parse([{"id": "a", "snippet": {"title": "t", "channelId": "c", "publishedAt": "2020-01-01T00:00:00Z",
+                                              "liveBroadcastContent": "upcoming"}}])[0]["public"]  # unaired live
     page = report_html([section_html("demo", a, [])], [("demo", "Demo Kitchen")])
     assert "&lt;b&gt;" in page and "long title <b>" not in page  # titles are escaped
     assert page.count("<circle") == 10 and "ytg.py compete demo add" in page
