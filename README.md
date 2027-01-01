@@ -26,7 +26,8 @@ No paid plan, no server, no account with anyone but Google. Python 3.11+, standa
 | `changes` | Title changes that `report` has seen on your videos, with views an hour before and since | yes |
 | `report` | One HTML page with all of the above for every channel you have signed in | yes |
 
-"No" still needs either a free API key in `YT_API_KEY` or one signed-in channel, because YouTube's
+"No" still needs either a free API key in `YT_API_KEY` or one signed-in channel (the first whose sign-in
+still works is used), because YouTube's
 Data API does not answer anonymous calls. `REF` is a signed-in name, an `@handle`, a `UC...` id or a
 channel URL. Put `--json` before the command for JSON.
 

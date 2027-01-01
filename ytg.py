@@ -60,6 +60,7 @@ SCOPES = ("https://www.googleapis.com/auth/yt-analytics.readonly "
 NOT_CHANNELS = {"client", "competitors"}
 UNITS = 0  # Data API quota spent by this run (every call here costs 1 of the 10,000 a day)
 _tokens = {}
+_public = None  # the signed-in channel that serves public reads, once one has answered
 
 
 class ApiError(Exception):
@@ -109,17 +110,33 @@ def token(slug):
     return _tokens[slug]
 
 
+def public_slug():
+    """Whose sign-in serves public reads: the first that still works, so one lapsed sign-in does not stop them all."""
+    global _public
+    if _public is None:
+        errors = []
+        for slug in slugs():
+            try:
+                token(slug)
+            except ApiError as e:
+                errors.append(e)
+                continue
+            _public = slug
+            break
+        else:
+            raise errors[0] if errors else ApiError("set YT_API_KEY, or sign a channel in with: ytg.py auth SLUG")
+    return _public
+
+
 def api(path, slug=None, **params):
-    """One Data API read. Public data uses YT_API_KEY if set, else any signed-in channel."""
+    """One Data API read. Public data uses YT_API_KEY if set, else a signed-in channel whose sign-in still works."""
     global UNITS
     UNITS += 1
     key = os.environ.get("YT_API_KEY")
     if slug is None and key:
         return http(API + path, {**params, "key": key})
     if slug is None:
-        if not slugs():
-            raise ApiError("set YT_API_KEY, or sign a channel in with: ytg.py auth SLUG")
-        slug = slugs()[0]
+        slug = public_slug()
     return http(API + path, params, token=token(slug))
 
 
@@ -1108,6 +1125,16 @@ def selftest():
     logged = [json.loads(line) for line in (DATA / "changes.jsonl").read_text().splitlines()]
     assert [(r["old"], r["new"], r["views"], r["vph"]) for r in logged] == [("old", "new", 9, 2.0)], logged
     DATA = keep
+
+    def lapsed(slug):
+        if slug == "a":
+            raise ApiError("a: sign-in refused")
+
+    g = globals()
+    old = {k: g[k] for k in ("token", "slugs", "_public")}
+    g.update(token=lapsed, slugs=lambda: ["a", "b"], _public=None)
+    assert public_slug() == "b"  # public reads skip a lapsed sign-in
+    g.update(old)
     assert title_check("Why your dal is always watery (3 fixes)")[0] == 100
     s, checks = title_check("Ep 14 | VLOG!!")
     assert s < 60 and not checks[5][0]
